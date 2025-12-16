@@ -112,7 +112,9 @@ const Page = () => {
             <Image
               style={{ width: hs(100), height: vs(100), borderRadius: ms(25) }}
               source={{
-                uri: image_url || "https://reactnative.dev/img/tiny_logo.png",
+                uri:
+                  image_url ||
+                  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_WWS9qIG7ewcmlbMpxnnFyMSv6dHqpVU9lQ&s",
               }}
             />
             <Text
@@ -124,7 +126,7 @@ const Page = () => {
           </View>
         </View>
 
-        <View className="flex-1 bg-white rounded-t-3xl">
+        <View className="flex-1 bg-white rounded-3xl  pb-10">
           <View
             style={{
               paddingTop: vs(20),
@@ -294,17 +296,6 @@ const Page = () => {
                 </CustomButton>
               </Form.Trigger>
             </Form>
-
-            {/* <Pressable onPress={authCtx.logout}>
-              <View className="flex-row items-center justify-center mt-10 mb-10 py-4 bg-[#589E23] rounded-xl">
-                {isLoading && (
-                  <View>
-                    <ActivityIndicator size={"small"} />
-                  </View>
-                )}
-                <Text className="text-center text-xl text-white">Log Out</Text>
-              </View>
-            </Pressable> */}
           </View>
         </View>
       </SafeAreaView>

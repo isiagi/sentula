@@ -18,7 +18,8 @@ import {
   horizontalScale as hs,
 } from "./ui/Metrics";
 
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
+import { Directory, File } from "expo-file-system";
 import { shareAsync } from "expo-sharing";
 import BASEAPI from "../utils/api/authBase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -87,8 +88,8 @@ const Page = ({ title, data, isLoading }) => {
     console.log("Loading state set to true");
 
     try {
-      const result = await FileSystem.downloadAsync(
-        `https://agalyawamm-backend.onrender.com/api/pdfs/${toRoute}/`,
+      const downloadResumable = FileSystem.createDownloadResumable(
+        `https://backend.onrender.com/api/pdfs/${toRoute}/`,
         FileSystem.documentDirectory + filename,
         {
           headers: {
@@ -96,13 +97,35 @@ const Page = ({ title, data, isLoading }) => {
           },
         }
       );
+
+      const result = await downloadResumable.downloadAsync();
+
       console.log("Download result:", result);
-      save(result.uri, filename, "application/pdf");
+
+      await save(result.uri, filename, "application/pdf");
     } catch (error) {
       console.error("Error during download:", error);
       setLoading(false);
       return;
     }
+
+    // try {
+    //   const result = await FileSystem.downloadAsync(
+    //     `https://agalyawamm-backend.onrender.com/api/pdfs/${toRoute}/`,
+    //     FileSystem.documentDirectory + filename,
+    //     {
+    //       headers: {
+    //         Authorization: `Token ${token}`,
+    //       },
+    //     }
+    //   );
+    //   console.log("Download result:", result);
+    //   save(result.uri, filename, "application/pdf");
+    // } catch (error) {
+    //   console.error("Error during download:", error);
+    //   setLoading(false);
+    //   return;
+    // }
 
     setLoading(false);
     console.log("Loading state set to false");

@@ -37,31 +37,21 @@ const Chart = ({ chartData }) => {
         typeof total_amount === "string" ||
         typeof total_amount === "number"
       ) {
-        newData.push(total_amount);
-      } else {
-        console.warn("Invalid total_amount value:", total_amount);
+        newData.push(Number(total_amount));
       }
 
       if (typeof month === "number" && month >= 1 && month <= 12) {
-        newLabels.push(monthNames[month - 1]); // Convert month number to month name
+        newLabels.push(monthNames[month - 1]);
       } else if (typeof month === "string" && !isNaN(parseInt(month, 10))) {
         const monthNumber = parseInt(month, 10);
         if (monthNumber >= 1 && monthNumber <= 12) {
           newLabels.push(monthNames[monthNumber - 1]);
-        } else {
-          console.warn("Invalid month value:", month);
         }
-      } else {
-        console.warn("Invalid month value:", month);
       }
     });
 
     setData(newData);
     setLabel(newLabels);
-
-    // Debugging logs
-    console.log("Processed data:", newData);
-    console.log("Processed labels:", newLabels);
   }, [chartData]);
 
   const data = {
@@ -69,27 +59,36 @@ const Chart = ({ chartData }) => {
     datasets: [
       {
         data: dataz,
-        color: (opacity = 1) => `#589E23`,
-        strokeWidth: 2,
+        color: (opacity = 1) => `rgba(88, 158, 35, ${opacity})`, // Line color
+        strokeWidth: 3,
+        withDots: true,
       },
     ],
     legend: ["Savings in 000 / month"],
   };
 
   const chartConfig = {
-    backgroundGradientFrom: "#fff",
-    backgroundGradientFromOpacity: 1,
-    backgroundGradientTo: "#fff",
-    backgroundGradientToOpacity: 1,
-    color: (opacity = 1) => `#0F0F0F`,
-    strokeWidth: 2,
-    barPercentage: 0.5,
-    useShadowColorFromDataset: false,
+    backgroundGradientFrom: "#ffffff",
+    backgroundGradientTo: "#e6f0d4",
+    decimalPlaces: 0,
+    color: (opacity = 1) => `rgba(15, 15, 15, ${opacity})`,
+    labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+    strokeWidth: 3,
+    useShadowColorFromDataset: true,
+    propsForDots: {
+      r: "4",
+      strokeWidth: "2",
+      stroke: "#589E23",
+    },
+    propsForBackgroundLines: {
+      stroke: "#d3d3d3",
+      strokeDasharray: "3",
+    },
   };
 
   if (dataz.length === 0 || label.length === 0) {
     return (
-      <View>
+      <View style={{ padding: 20 }}>
         <Text>No data available to display the chart.</Text>
       </View>
     );
@@ -98,10 +97,15 @@ const Chart = ({ chartData }) => {
   return (
     <LineChart
       data={data}
-      width={screenWidth}
-      height={230}
+      width={screenWidth - 20} // small padding
+      height={250}
       chartConfig={chartConfig}
-      formatYLabel={(value) => Math.round(value / 1000).toString()}
+      bezier
+      style={{
+        marginVertical: 8,
+        borderRadius: 16,
+      }}
+      formatYLabel={(value) => `${Number(value / 1000).toLocaleString()}k`}
     />
   );
 };

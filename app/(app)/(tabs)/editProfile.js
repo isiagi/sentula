@@ -86,7 +86,7 @@ const Page = () => {
         residence: userData[0].residence || "",
         telephone: userData[0].telephone || "",
         nin: userData[0].nin || "",
-        image_url: userData[0].image_url || {},
+        image_url: userData[0].image_url || "",
         is_staff: userData[0].user.is_staff || false,
       });
     }
@@ -156,95 +156,126 @@ const Page = () => {
 
   return (
     <ScrollView className="flex-1 px-5">
-      <StatusBar backgroundColor={"#fff"} />
-      <SafeAreaView />
-      <SafeAreaView>
-        <View
-          style={{ marginTop: vs(60), marginBottom: vs(10) }}
-          className="flex-row justify-between items-center"
+      <View
+        style={{ marginTop: vs(60), marginBottom: vs(10) }}
+        className="flex-row justify-between items-center"
+      >
+        <Text
+          style={{ fontSize: ms(20) }}
+          className=" font-medium text-slate-700"
         >
-          <Text
-            style={{ fontSize: ms(20) }}
-            className=" font-medium text-slate-700"
+          Edit Profile
+        </Text>
+
+        <View>
+          <TouchableOpacity
+            onPress={() => router.replace("/(app)/(tabs)/profile")}
           >
-            Edit Profile
-          </Text>
-
-          <View>
-            <TouchableOpacity
-              onPress={() => router.replace("/(app)/(tabs)/profile")}
+            <Text
+              style={{ fontSize: ms(15) }}
+              className="text-red-400 font-bold"
             >
-              <Text
-                style={{ fontSize: ms(15) }}
-                className="text-red-400 font-bold"
-              >
-                Cancel
-              </Text>
-            </TouchableOpacity>
-          </View>
+              Cancel
+            </Text>
+          </TouchableOpacity>
         </View>
+      </View>
 
-        <Form onSubmit={handlePress}>
-          <YStack width={"100%"} minHeight={200} overflow="hidden" gap="$2">
+      <Form onSubmit={handlePress} className="bg-red-400 pb-10">
+        <YStack
+          width={"100%"}
+          minHeight={200}
+          gap="$2"
+          className="bg-red-400 pb-10"
+        >
+          <YStack>
             <YStack>
-              <YStack>
-                {formConfig.map((field) => (
-                  <React.Fragment key={field.name}>
-                    <Label color="#0F0F0F" htmlFor={field.name}>
-                      {field.label}
-                    </Label>
-                    <Input
-                      backgroundColor="#fff"
-                      padding="$1"
-                      size={"$4"}
-                      onChangeText={(text) => handleChange(field.name, text)}
-                      value={formState[field.name]}
-                      placeholder={field.placeholder}
-                      color="#589E23"
-                      id={field.name}
-                    />
-                  </React.Fragment>
-                ))}
-              </YStack>
-              {/* <YStack>
+              {formConfig.map((field) => (
+                <React.Fragment key={field.name}>
+                  <Label
+                    color="#334155"
+                    style={{ fontSize: ms(15), fontWeight: "600" }}
+                    className="text-slate-700 font-semibold"
+                    htmlFor={field.name}
+                    fontWeight={"600"}
+                  >
+                    {field.label}
+                  </Label>
+                  <Input
+                    backgroundColor={"#fff"}
+                    borderColor="#589E23"
+                    padding="$1"
+                    size={"$4"}
+                    onChangeText={(text) => handleChange(field.name, text)}
+                    value={formState[field.name]}
+                    placeholder={field.placeholder}
+                    color="#589E23"
+                    id={field.name}
+                  />
+                </React.Fragment>
+              ))}
+            </YStack>
+            {/* <YStack>
                 <Label color="#0F0F0F">Admin</Label>
                 <Switch size="$4" defaultChecked={false}>
                   <Switch.Thumb animation="bouncy" />
                 </Switch>
               </YStack> */}
-            </YStack>
           </YStack>
-          <View className="mb-7">
-            {formState.image_url && (
-              <Image
-                source={{
-                  uri:
-                    `${formState.image_url.uri}` ||
-                    "https://reactnative.dev/img/tiny_logo.png",
-                }}
-                style={{
-                  width: "100%",
-                  height: vs(200),
-                  marginBottom: vs(12),
-                  marginTop: vs(12),
-                }}
-              />
-            )}
-
-            <CustomButton size="$5" onPress={pickImage}>
+        </YStack>
+        <View className="mb-7">
+          {formState.image_url && (
+            <Image
+              source={{
+                uri:
+                  `${formState.image_url.uri}` ||
+                  "https://reactnative.dev/img/tiny_logo.png",
+              }}
+              style={{
+                width: "100%",
+                height: vs(200),
+                marginBottom: vs(12),
+                marginTop: vs(12),
+              }}
+            />
+          )}
+          {!formState.image_url && (
+            <View
+              style={{
+                height: vs(200),
+                justifyContent: "center",
+                marginBottom: vs(12),
+                marginTop: vs(12),
+              }}
+            >
+              <Text className="text-slate-700 text-center">
+                No image selected. Please pick an image.
+              </Text>
+            </View>
+          )}
+          <View>
+            <CustomButton
+              size="$5"
+              onPress={pickImage}
+              width={"70%"}
+              marginHorizontal={"auto"}
+            >
               Pick Image
             </CustomButton>
           </View>
+        </View>
+        <View className="mb-10" style={{ marginTop: vs(20) }}>
           <Form.Trigger asChild disabled={loading}>
             <CustomButton
               icon={loading ? () => <Spinner /> : undefined}
               size="$5"
+              disabled={loading}
             >
               Update Profile
             </CustomButton>
           </Form.Trigger>
-        </Form>
-      </SafeAreaView>
+        </View>
+      </Form>
     </ScrollView>
   );
 };

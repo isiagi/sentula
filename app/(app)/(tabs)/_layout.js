@@ -7,6 +7,8 @@ import { Text, TouchableOpacity } from "react-native";
 export default function TabLayout() {
   const authCtx = useContext(AuthContext);
 
+  const user = "admin";
+
   if (!authCtx.isAuthenticated) return <Redirect href="/(app)/sign-in" />;
 
   return (
@@ -34,6 +36,19 @@ export default function TabLayout() {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="loan"
+        options={{
+          title: "Loan",
+          tabBarIcon: ({ color }) => (
+            <FontAwesome size={24} name="group" color={color} />
+          ),
+          unmountOnBlur: true,
+          tabBarItemStyle: user !== "admin" ? undefined : { display: "none" },
+        }}
+      />
+
       <Tabs.Screen
         name="saving"
         options={{
@@ -42,21 +57,27 @@ export default function TabLayout() {
             <FontAwesome size={24} name="dollar" color={color} />
           ),
           unmountOnBlur: true,
+          tabBarItemStyle: user !== "admin" ? undefined : { display: "none" },
         }}
       />
       <Tabs.Screen
-        name="loan"
+        name="users"
         options={{
-          title: "Loan",
+          title: "Users",
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={24} name="money" color={color} />
+            <FontAwesome size={24} name="users" color={color} />
           ),
         }}
-        listeners={({ navigation }) => ({
-          focus: () => {
-            navigation.navigate("loan");
-          },
-        })}
+      />
+
+      <Tabs.Screen
+        name="records"
+        options={{
+          title: "Records",
+          tabBarIcon: ({ color }) => (
+            <FontAwesome size={24} name="book" color={color} />
+          ),
+        }}
       />
       <Tabs.Screen
         name="profile"

@@ -80,7 +80,7 @@ export default function Page() {
   // const [data, isLoading] = useGetById("user_profile/profile", authId);
   const url = [
     { url: `user_profile/profile/${authId}` },
-    { url: "saving" },
+    { url: "saving/" },
     { url: "saving/data/" },
   ];
 
@@ -88,6 +88,25 @@ export default function Page() {
 
   // raiseData(data);
   // setLoading(isLoading);
+
+  const dashboardStats = [
+    {
+      title: "Total Members",
+      value: 0,
+    },
+    {
+      title: "Total Loans",
+      value: 0,
+    },
+    {
+      title: "Loan Balance",
+      value: 0,
+    },
+    {
+      title: "Current Subscription",
+      value: "Free Plan, 30 Days Left",
+    },
+  ];
 
   const [dataz, isLoading, error] = useFetchMultiple(url);
 
@@ -136,7 +155,9 @@ export default function Page() {
     currency: "UGX",
   });
 
-  const image_url = data[0] && data[0].image_url;
+  console.log(data, "home data");
+
+  const image_url = data[0] ? data[0].image_url : "";
   return (
     <ScrollView className="flex-1">
       {/* heading */}
@@ -180,7 +201,9 @@ export default function Page() {
                   borderRadius: ms(25),
                 }}
                 source={{
-                  uri: image_url || "https://reactnative.dev/img/tiny_logo.png",
+                  uri:
+                    image_url ||
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_WWS9qIG7ewcmlbMpxnnFyMSv6dHqpVU9lQ&s",
                 }}
                 alt="image"
               />
@@ -189,7 +212,7 @@ export default function Page() {
           <View
             style={{
               paddingTop: vs(25),
-              paddingBottom: vs(25),
+              paddingBottom: vs(15),
               paddingLeft: hs(20),
               paddingRight: hs(20),
               marginLeft: hs(20),
@@ -214,14 +237,49 @@ export default function Page() {
           </View>
         </View>
       </SafeAreaView>
+      {
+        <FlatList
+          data={dashboardStats}
+          keyExtractor={(item) => item.title}
+          numColumns={2}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingLeft: hs(20),
+            paddingRight: hs(20),
+            marginBottom: vs(20),
+          }}
+          ItemSeparatorComponent={() => <View style={{ height: 30 }} />}
+          renderItem={({ item }) => (
+            <View
+              style={{
+                backgroundColor: "#fff",
+                padding: ms(15),
+                marginRight: hs(15),
+                borderRadius: ms(10),
+                width: hs(150),
+              }}
+            >
+              <Text
+                style={{ fontSize: ms(14) }}
+                className=" text-[#708090] mb-2"
+              >
+                {item.title}
+              </Text>
+              <Text style={{ fontSize: ms(18) }} className=" text-slate-700">
+                {item.value}
+              </Text>
+            </View>
+          )}
+        />
+      }
       {/* chart */}
-      <View className="mx-5 my-7 ">
+      <View className="mx-5 mb-5 ">
         <View className="flex-row justify-between items-center mb-2">
           <Text
             style={{ paddingBottom: vs(10), fontSize: ms(20) }}
             className=" font-medium text-slate-700"
           >
-            Last Month Saving
+            Recent Month's Saving
           </Text>
           <Pressable onPress={() => router.push("/(app)/(tabs)/saving")}>
             <Text
@@ -234,21 +292,6 @@ export default function Page() {
         </View>
         <Chart chartData={chartData} />
       </View>
-      {/* <View className="px-5 my-10">
-        <FlatList
-          data={DATA}
-          renderItem={({ item }) => (
-            <View className="p-7 mr-4 bg-slate-900">
-              <View>
-                <Text className="text-white text-lg">{item.title}</Text>
-                <Text className="text-white text-2xl pt-3">Shs 86432345</Text>
-              </View>
-            </View>
-          )}
-          keyExtractor={(item) => item.id}
-          horizontal
-        />
-      </View> */}
 
       {/* Modal */}
       <HomeModal
@@ -256,7 +299,7 @@ export default function Page() {
         setModalVisible={setModalVisible}
       />
       {/* Loan */}
-      <View
+      {/* <View
         style={{
           paddingTop: vs(15),
           paddingBottom: vs(40),
@@ -278,7 +321,6 @@ export default function Page() {
               style={{ fontSize: ms(15), marginTop: vs(5) }}
               className="text-[#708090]"
             >
-              {/* date today */}
               Today, {new Date().toLocaleDateString("en-US")}
             </Text>
           </View>
@@ -300,19 +342,6 @@ export default function Page() {
             Apply For Loan
           </CustomButton>
         </View>
-      </View>
-      {/* <View className="mx-5 flex-1">
-        <Text className="text-2xl">Previous Savings</Text>
-        <Text>Today, May 4</Text>
-        <FlatList
-          data={DATA}
-          renderItem={({ item }) => (
-            <TouchableOpacity onPress={() => router.navigate("/saving")}>
-              <Item title={item.title} />
-            </TouchableOpacity>
-          )}
-          keyExtractor={(item) => item.id}
-        />
       </View> */}
     </ScrollView>
   );

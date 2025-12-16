@@ -4,10 +4,14 @@ import "../global.css";
 import * as SplashScreen from "expo-splash-screen";
 import AuthContextProvider from "./store/ctx";
 import DataContextProvider from "./store/dataCtx";
-import { TamaguiProvider } from "tamagui";
-import config from "../tamagui.config";
+import { TamaguiProvider, createTamagui } from "tamagui";
+// import config from "../tamagui.config";
 import { useFonts } from "expo-font";
 import { useEffect } from "react";
+import "react-native-reanimated";
+import { defaultConfig } from "@tamagui/config/v4"; // for quick config install this
+
+const config = createTamagui(defaultConfig);
 
 SplashScreen.preventAutoHideAsync();
 
