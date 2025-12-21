@@ -5,8 +5,9 @@ import {
   StyleSheet,
   Text,
   View,
+  ScrollView,
 } from "react-native";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 // import { SafeAreaView } from "react-native-safe-area-context";
 
 // import SavingInterest from "./SavingInterest";
@@ -23,8 +24,14 @@ import { Directory, File } from "expo-file-system";
 import { shareAsync } from "expo-sharing";
 import BASEAPI from "../utils/api/authBase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Button, styled } from "tamagui";
+import { Button, styled, Input } from "tamagui";
 import { Download } from "@tamagui/lucide-icons";
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  BottomSheetModalProvider,
+} from "@gorhom/bottom-sheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 const CustomButton = styled(Button, {
   backgroundColor: "#facc15", // Change this to your desired color
@@ -33,6 +40,14 @@ const CustomButton = styled(Button, {
 const Page = ({ title, data, isLoading }) => {
   const [totalAmount, setTotalAmount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const addBottomSheetRef = useRef(null);
+  const addSnapPoints = useMemo(() => ["90%"], []);
+  const [form, setForm] = useState({
+    amount: "",
+    remaining_amount: "",
+    member_id: "",
+    date_of_payment: "",
+  });
 
   const tabPath = usePathname();
   console.log(tabPath, "tabPath");
@@ -161,20 +176,34 @@ const Page = ({ title, data, isLoading }) => {
     }
   };
 
+  const handleAdd = () => {
+    setForm({
+      amount: "",
+      remaining_amount: "",
+      member_id: "",
+      date_of_payment: "",
+    });
+    addBottomSheetRef.current.present();
+  };
+
+  const handleSave = () => {
+    // Here you would typically send the data to the API
+    console.log("Saving:", form);
+    addBottomSheetRef.current.dismiss();
+  };
+
   return (
     <View className="flex-1 overflow-hidden">
       <StatusBar barStyle={"dark-content"} />
       <View style={{ marginBottom: vs(50) }} className=" flex">
         <View
           style={{ marginTop: vs(30), marginBottom: vs(30) }}
-          className="items-center"
+          className="flex-row justify-between items-center px-5"
         >
-          <Text
-            style={{ fontSize: ms(25) }}
-            className="text-slate-700  text-center"
-          >
+          <Text style={{ fontSize: ms(25) }} className="text-slate-700">
             Your {title}
           </Text>
+          <Button onPress={handleAdd}>Add New</Button>
         </View>
 
         <View
@@ -269,6 +298,62 @@ const Page = ({ title, data, isLoading }) => {
         </View>
       </View>
       <Bottom data={data} isLoading={isLoading} />
+      <BottomSheetModal
+        ref={addBottomSheetRef}
+        index={0}
+        snapPoints={addSnapPoints}
+      >
+        <BottomSheetView style={{ flex: 1, padding: 20 }}>
+          <View className="flex-row justify-between items-center mb-5">
+            <Text fontSize={20} fontWeight="bold">
+              Add New {title.slice(0, -1)}
+            </Text>
+            <Button onPress={() => addBottomSheetRef.current.dismiss()}>
+              Close
+            </Button>
+          </View>
+          <ScrollView>
+            <View className="space-y-4">
+              <Input
+                placeholder="Amount"
+                value={form.amount}
+                onChangeText={(text) => setForm({ ...form, amount: text })}
+                keyboardType="numeric"
+              />
+              {toRoute === "loan" && (
+                <Input
+                  placeholder="Remaining Amount"
+                  value={form.remaining_amount}
+                  onChangeText={(text) =>
+                    setForm({ ...form, remaining_amount: text })
+                  }
+                  keyboardType="numeric"
+                />
+              )}
+              <Input
+                placeholder="Member ID"
+                value={form.member_id}
+                onChangeText={(text) => setForm({ ...form, member_id: text })}
+              />
+              {toRoute === "loan" && (
+                <Input
+                  placeholder="Date of Payment"
+                  value={form.date_of_payment}
+                  onChangeText={(text) =>
+                    setForm({ ...form, date_of_payment: text })
+                  }
+                />
+              )}
+              <View className="flex-row justify-between mt-5">
+                <Button onPress={() => addBottomSheetRef.current.dismiss()}>
+                  Cancel
+                </Button>
+                <Button onPress={handleSave}>Save</Button>
+              </View>
+            </View>
+          </ScrollView>
+        </BottomSheetView>
+      </BottomSheetModal>
     </View>
   );
 };

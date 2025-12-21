@@ -7,15 +7,8 @@ import {
   XStack,
   Image,
   Switch,
-  Dialog,
 } from "tamagui";
-import {
-  FlatList,
-  Modal,
-  Alert,
-  TouchableOpacity,
-  ScrollView,
-} from "react-native";
+import { FlatList, Alert, TouchableOpacity, ScrollView } from "react-native";
 import { useState, useRef, useCallback, useMemo } from "react";
 import {
   BottomSheetModal,
@@ -100,11 +93,11 @@ const initialUsers = [
 
 export default function UsersScreen() {
   const [users, setUsers] = useState(initialUsers);
-  const [modalVisible, setModalVisible] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
   const bottomSheetRef = useRef(null);
+  const addEditBottomSheetRef = useRef(null);
   const [form, setForm] = useState({
     memberId: "",
     firstName: "",
@@ -127,6 +120,7 @@ export default function UsersScreen() {
   }, [users, searchText]);
 
   const snapPoints = useMemo(() => ["50%", "60%"], []);
+  const addEditSnapPoints = useMemo(() => ["90%"], []);
 
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -157,7 +151,7 @@ export default function UsersScreen() {
       gender: "",
       image_url: "",
     });
-    setModalVisible(true);
+    addEditBottomSheetRef.current.present();
   };
 
   const handleEdit = (user) => {
@@ -173,7 +167,7 @@ export default function UsersScreen() {
       gender: user.gender,
       image_url: user.image_url,
     });
-    setModalVisible(true);
+    addEditBottomSheetRef.current.present();
   };
 
   const handleDelete = (user) => {
@@ -199,7 +193,7 @@ export default function UsersScreen() {
       const newId = Math.max(...users.map((u) => u.id)) + 1;
       setUsers([...users, { id: newId, ...form }]);
     }
-    setModalVisible(false);
+    addEditBottomSheetRef.current.dismiss();
   };
 
   const renderItem = ({ item }) => (
@@ -281,100 +275,105 @@ export default function UsersScreen() {
             keyExtractor={(item) => item.id.toString()}
             renderItem={renderItem}
           />
-          <Dialog open={modalVisible} onOpenChange={setModalVisible} modal>
-            <Dialog.Portal>
-              <Dialog.Overlay />
-              <Dialog.Content width={"100%"}>
-                <Text fontSize={20} fontWeight="bold" marginBottom={20}>
+          <BottomSheetModal
+            ref={addEditBottomSheetRef}
+            index={0}
+            snapPoints={addEditSnapPoints}
+          >
+            <BottomSheetView style={{ flex: 1, padding: 20 }}>
+              <XStack
+                justifyContent="space-between"
+                alignItems="center"
+                marginBottom={20}
+              >
+                <Text fontSize={20} fontWeight="bold">
                   {editingUser ? "Edit Member" : "Add Member"}
                 </Text>
-                <ScrollView
-                  contentContainerStyle={{
-                    flexGrow: 1,
-                    padding: 20,
-                    justifyContent: "center",
-                    width: "100%",
-                  }}
-                >
-                  <YStack space="$4">
-                    <Input
-                      placeholder="Member ID"
-                      value={form.memberId}
-                      onChangeText={(text) =>
-                        setForm({ ...form, memberId: text })
-                      }
-                    />
-                    <Input
-                      placeholder="First Name"
-                      value={form.firstName}
-                      onChangeText={(text) =>
-                        setForm({ ...form, firstName: text })
-                      }
-                      width={"100%"}
-                    />
-                    <Input
-                      placeholder="Last Name"
-                      value={form.lastName}
-                      onChangeText={(text) =>
-                        setForm({ ...form, lastName: text })
-                      }
-                    />
-                    <Input
-                      placeholder="Email"
-                      value={form.email}
-                      onChangeText={(text) => setForm({ ...form, email: text })}
-                    />
-                    <Input
-                      placeholder="Telephone"
-                      value={form.telephone}
-                      onChangeText={(text) =>
-                        setForm({ ...form, telephone: text })
-                      }
-                    />
-                    {editingUser && (
-                      <>
-                        <Input
-                          placeholder="Occupation"
-                          value={form.occupation}
-                          onChangeText={(text) =>
-                            setForm({ ...form, occupation: text })
-                          }
-                        />
-                        <Input
-                          placeholder="Residence"
-                          value={form.residence}
-                          onChangeText={(text) =>
-                            setForm({ ...form, residence: text })
-                          }
-                        />
-                        <Input
-                          placeholder="Gender"
-                          value={form.gender}
-                          onChangeText={(text) =>
-                            setForm({ ...form, gender: text })
-                          }
-                        />
-                        <Input
-                          placeholder="Image URL"
-                          value={form.image_url}
-                          onChangeText={(text) =>
-                            setForm({ ...form, image_url: text })
-                          }
-                        />
-                        <Button onPress={pickImage}>Pick Image</Button>
-                      </>
-                    )}
-                    <XStack justifyContent="space-between">
-                      <Button onPress={() => setModalVisible(false)}>
-                        Cancel
-                      </Button>
-                      <Button onPress={handleSave}>Save</Button>
-                    </XStack>
-                  </YStack>
-                </ScrollView>
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog>
+                <Button onPress={() => addEditBottomSheetRef.current.dismiss()}>
+                  Close
+                </Button>
+              </XStack>
+              <ScrollView>
+                <YStack space="$4">
+                  <Input
+                    placeholder="Member ID"
+                    value={form.memberId}
+                    onChangeText={(text) =>
+                      setForm({ ...form, memberId: text })
+                    }
+                  />
+                  <Input
+                    placeholder="First Name"
+                    value={form.firstName}
+                    onChangeText={(text) =>
+                      setForm({ ...form, firstName: text })
+                    }
+                    width={"100%"}
+                  />
+                  <Input
+                    placeholder="Last Name"
+                    value={form.lastName}
+                    onChangeText={(text) =>
+                      setForm({ ...form, lastName: text })
+                    }
+                  />
+                  <Input
+                    placeholder="Email"
+                    value={form.email}
+                    onChangeText={(text) => setForm({ ...form, email: text })}
+                  />
+                  <Input
+                    placeholder="Telephone"
+                    value={form.telephone}
+                    onChangeText={(text) =>
+                      setForm({ ...form, telephone: text })
+                    }
+                  />
+                  {editingUser && (
+                    <>
+                      <Input
+                        placeholder="Occupation"
+                        value={form.occupation}
+                        onChangeText={(text) =>
+                          setForm({ ...form, occupation: text })
+                        }
+                      />
+                      <Input
+                        placeholder="Residence"
+                        value={form.residence}
+                        onChangeText={(text) =>
+                          setForm({ ...form, residence: text })
+                        }
+                      />
+                      <Input
+                        placeholder="Gender"
+                        value={form.gender}
+                        onChangeText={(text) =>
+                          setForm({ ...form, gender: text })
+                        }
+                      />
+                      <Input
+                        placeholder="Image URL"
+                        value={form.image_url}
+                        onChangeText={(text) =>
+                          setForm({ ...form, image_url: text })
+                        }
+                      />
+                      <Button onPress={pickImage}>Pick Image</Button>
+                    </>
+                  )}
+                  <XStack justifyContent="space-between">
+                    <Button
+                      onPress={() => addEditBottomSheetRef.current.dismiss()}
+                    >
+                      Cancel
+                    </Button>
+                    <Button onPress={handleSave}>Save</Button>
+                  </XStack>
+                </YStack>
+              </ScrollView>
+            </BottomSheetView>
+          </BottomSheetModal>
           <BottomSheetModal
             ref={bottomSheetRef}
             index={1}

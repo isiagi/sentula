@@ -1,4 +1,4 @@
-import { LineChart } from "react-native-chart-kit";
+import { LineChart, BarChart } from "react-native-chart-kit";
 import { Dimensions, View, Text } from "react-native";
 import { useEffect, useState } from "react";
 
@@ -106,6 +106,40 @@ const Chart = ({ chartData }) => {
         borderRadius: 16,
       }}
       formatYLabel={(value) => `${Number(value / 1000).toLocaleString()}k`}
+    />
+  );
+};
+
+export const BarChartComponent = ({ data }) => {
+  const screenWidth = Dimensions.get("window").width;
+
+  const chartConfig = {
+    backgroundGradientFrom: "#ffffff",
+    backgroundGradientTo: "#e6f0d4",
+    decimalPlaces: 0,
+    color: (opacity = 1) => `rgba(15, 15, 15, ${opacity})`,
+    labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+    strokeWidth: 3,
+    useShadowColorFromDataset: false,
+    fillShadowGradient: "#589E23",
+    fillShadowGradientOpacity: 1,
+    propsForLabels: {
+      fontSize: 12,
+    },
+  };
+
+  return (
+    <BarChart
+      data={data}
+      width={screenWidth - 40}
+      height={220}
+      chartConfig={chartConfig}
+      style={{
+        marginVertical: 8,
+        borderRadius: 16,
+      }}
+      showValuesOnTopOfBars
+      fromZero
     />
   );
 };

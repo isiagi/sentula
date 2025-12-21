@@ -86,6 +86,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => (
             <FontAwesome size={24} name="user" color={color} />
           ),
+          tabBarItemStyle: user !== "admin" ? undefined : { display: "none" },
         }}
       />
       <Tabs.Screen
@@ -97,6 +98,16 @@ export default function TabLayout() {
             <TouchableOpacity>
               <Text>Cancel</Text>
             </TouchableOpacity>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: "More",
+          headerShown: false,
+          tabBarIcon: ({ color }) => (
+            <FontAwesome size={24} name="ellipsis-h" color={color} />
           ),
         }}
       />

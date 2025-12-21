@@ -91,11 +91,7 @@ export default function Page() {
 
   const dashboardStats = [
     {
-      title: "Total Members",
-      value: 0,
-    },
-    {
-      title: "Total Loans",
+      title: "Total Loans Amount",
       value: 0,
     },
     {
@@ -103,8 +99,17 @@ export default function Page() {
       value: 0,
     },
     {
-      title: "Current Subscription",
-      value: "Free Plan, 30 Days Left",
+      title: "Total Members",
+      value: 0,
+    },
+
+    {
+      title: "Active Members",
+      value: 0,
+    },
+    {
+      title: "Current Plan",
+      value: "Free, 30 Days Left",
     },
   ];
 

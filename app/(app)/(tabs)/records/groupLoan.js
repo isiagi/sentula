@@ -1,20 +1,18 @@
-import {
-  Button,
-  Text,
-  View,
-  Input,
-  YStack,
-  XStack,
-  Dialog,
-  styled,
-} from "tamagui";
+import { Button, Text, View, Input, YStack, XStack, styled } from "tamagui";
 import {
   FlatList,
   Alert,
   TouchableOpacity,
   ActivityIndicator,
+  ScrollView,
 } from "react-native";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  BottomSheetModalProvider,
+} from "@gorhom/bottom-sheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import useFetch from "../../../hooks/useFetch";
 import BASEAPI from "../../../utils/api/authBase";
 import editMultiData from "../../../hooks/useEditProfile";
@@ -23,9 +21,10 @@ import { Download } from "@tamagui/lucide-icons";
 export default function GroupLoansScreen() {
   const [data, isLoading] = useFetch("loan/"); // Assuming plural for all loans
   const [loans, setLoans] = useState([]);
-  const [modalVisible, setModalVisible] = useState(false);
   const [editingLoan, setEditingLoan] = useState(null);
   const [searchText, setSearchText] = useState("");
+  const addEditBottomSheetRef = useRef(null);
+  const addEditSnapPoints = useMemo(() => ["90%"], []);
   const [form, setForm] = useState({
     amount: "",
     remaining_amount: "",
@@ -61,7 +60,7 @@ export default function GroupLoansScreen() {
       date: "",
       description: "",
     });
-    setModalVisible(true);
+    addEditBottomSheetRef.current.present();
   };
 
   const handleEdit = (loan) => {
@@ -72,7 +71,7 @@ export default function GroupLoansScreen() {
       date: loan.date || "",
       description: loan.description || "",
     });
-    setModalVisible(true);
+    addEditBottomSheetRef.current.present();
   };
 
   const handleDelete = (loan) => {
@@ -111,7 +110,7 @@ export default function GroupLoansScreen() {
         const response = await BASEAPI.post("loan/", updatedData);
         setLoans([...loans, response.data]);
       }
-      setModalVisible(false);
+      addEditBottomSheetRef.current.dismiss();
     } catch (error) {
       console.error("Error saving loan:", error);
       Alert.alert("Error", "Failed to save loan");
@@ -168,76 +167,98 @@ export default function GroupLoansScreen() {
   });
 
   return (
-    <View flex={1} marginTop={10} paddingHorizontal={10}>
-      <XStack
-        justifyContent="space-between"
-        alignItems="center"
-        marginBottom={20}
-      >
-        <Button onPress={handleAdd}>
-          <Text color="white">Add Loan</Text>
-        </Button>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetModalProvider>
+        <View flex={1} marginTop={10} paddingHorizontal={10}>
+          <XStack
+            justifyContent="space-between"
+            alignItems="center"
+            marginBottom={20}
+          >
+            <Button onPress={handleAdd}>
+              <Text color="white">Add Loan</Text>
+            </Button>
 
-        <CustomButton
-          iconAfter={Download}
-          size="$4"
-          onPress={""}
-          color={`#589E23`}
-        >
-          {`Pdf`}
-        </CustomButton>
-      </XStack>
-      <Input
-        placeholder="Search by name, amount, remaining, or description"
-        value={searchText}
-        onChangeText={setSearchText}
-        marginBottom={10}
-      />
-      <FlatList
-        data={filteredLoans}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={renderItem}
-      />
-      <Dialog open={modalVisible} onOpenChange={setModalVisible} modal>
-        <Dialog.Portal>
-          <Dialog.Overlay />
-          <Dialog.Content width="90%">
-            <Text fontSize={20} fontWeight="bold" marginBottom={20}>
-              {editingLoan ? "Edit Loan" : "Add Loan"}
-            </Text>
-            <YStack space="$4">
-              <Input
-                placeholder="Amount"
-                value={form.amount}
-                onChangeText={(text) => setForm({ ...form, amount: text })}
-                keyboardType="numeric"
-              />
-              <Input
-                placeholder="Remaining Amount"
-                value={form.remaining_amount}
-                onChangeText={(text) =>
-                  setForm({ ...form, remaining_amount: text })
-                }
-                keyboardType="numeric"
-              />
-              <Input
-                placeholder="Date (YYYY-MM-DD)"
-                value={form.date}
-                onChangeText={(text) => setForm({ ...form, date: text })}
-              />
-              <Input
-                placeholder="Description"
-                value={form.description}
-                onChangeText={(text) => setForm({ ...form, description: text })}
-              />
-              <XStack justifyContent="space-between">
-                <Button onPress={() => setModalVisible(false)}>Cancel</Button>
-                <Button onPress={handleSave}>Save</Button>
+            <CustomButton
+              iconAfter={Download}
+              size="$4"
+              onPress={""}
+              color={`#589E23`}
+            >
+              {`Pdf`}
+            </CustomButton>
+          </XStack>
+          <Input
+            placeholder="Search by name, amount, remaining, or description"
+            value={searchText}
+            onChangeText={setSearchText}
+            marginBottom={10}
+          />
+          <FlatList
+            data={filteredLoans}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderItem}
+          />
+          <BottomSheetModal
+            ref={addEditBottomSheetRef}
+            index={0}
+            snapPoints={addEditSnapPoints}
+          >
+            <BottomSheetView style={{ flex: 1, padding: 20 }}>
+              <XStack
+                justifyContent="space-between"
+                alignItems="center"
+                marginBottom={20}
+              >
+                <Text fontSize={20} fontWeight="bold">
+                  {editingLoan ? "Edit Loan" : "Add Loan"}
+                </Text>
+                <Button onPress={() => addEditBottomSheetRef.current.dismiss()}>
+                  Close
+                </Button>
               </XStack>
-            </YStack>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog>
-    </View>
+              <ScrollView>
+                <YStack space="$4">
+                  <Input
+                    placeholder="Amount"
+                    value={form.amount}
+                    onChangeText={(text) => setForm({ ...form, amount: text })}
+                    keyboardType="numeric"
+                  />
+                  <Input
+                    placeholder="Remaining Amount"
+                    value={form.remaining_amount}
+                    onChangeText={(text) =>
+                      setForm({ ...form, remaining_amount: text })
+                    }
+                    keyboardType="numeric"
+                  />
+                  <Input
+                    placeholder="Date (YYYY-MM-DD)"
+                    value={form.date}
+                    onChangeText={(text) => setForm({ ...form, date: text })}
+                  />
+                  <Input
+                    placeholder="Description"
+                    value={form.description}
+                    onChangeText={(text) =>
+                      setForm({ ...form, description: text })
+                    }
+                  />
+                  <XStack justifyContent="space-between">
+                    <Button
+                      onPress={() => addEditBottomSheetRef.current.dismiss()}
+                    >
+                      Cancel
+                    </Button>
+                    <Button onPress={handleSave}>Save</Button>
+                  </XStack>
+                </YStack>
+              </ScrollView>
+            </BottomSheetView>
+          </BottomSheetModal>
+        </View>
+      </BottomSheetModalProvider>
+    </GestureHandlerRootView>
   );
 }

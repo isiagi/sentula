@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 5.6.0"
+    "version": ">= 5.6.0",
+    "appVersionSource": "remote"
   },
   "build": {
     "preview": {
@@ -20,6 +21,9 @@
       "channel": "preview3"
     },
     "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
       "channel": "production",
       "autoIncrement": true
     }
